@@ -48,30 +48,34 @@ export function registerMcpTools(
   server: McpToolRegistrar,
   dependencies: McpServerDependencies = {}
 ): void {
+  // The read tools register inline handlers and rely on the SDK's schema-typed
+  // registerTool signature for inference. The registrar seam exists only so
+  // tests can supply a recording double.
+  const mcpServer = server as unknown as McpServer;
   registerGetQuoteTool(
-    server as McpServer,
+    mcpServer,
     dependencies.resolveBrokerClient === undefined
       ? {}
       : { resolveBrokerClient: dependencies.resolveBrokerClient }
   );
   registerGetPositionsTool(
-    server as McpServer,
+    mcpServer,
     dependencies.resolveBrokerClient === undefined
       ? {}
       : { resolveBrokerClient: dependencies.resolveBrokerClient }
   );
   registerSearchSymbolTool(
-    server as McpServer,
+    mcpServer,
     dependencies.resolveBrokerClient === undefined
       ? {}
       : { resolveBrokerClient: dependencies.resolveBrokerClient }
   );
-  registerGetPriceHistoryTool(server as McpServer);
-  registerGetMoversTool(server as McpServer);
-  registerGetVixLevelTool(server as McpServer);
-  registerGetOptionChainTool(server as McpServer);
-  registerGetOptionExpiriesTool(server as McpServer);
-  registerPlaceOptionOrderTool(server as McpServer);
+  registerGetPriceHistoryTool(mcpServer);
+  registerGetMoversTool(mcpServer);
+  registerGetVixLevelTool(mcpServer);
+  registerGetOptionChainTool(mcpServer);
+  registerGetOptionExpiriesTool(mcpServer);
+  registerPlaceOptionOrderTool(mcpServer);
   registerDerivativeTools(server, {
     ...dependencies,
     ...(dependencies.createDerivativeTools === undefined

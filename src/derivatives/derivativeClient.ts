@@ -18,13 +18,17 @@ import type {
   DerivativePreviewClient,
 } from "./derivativePreview.js";
 
-export interface DerivativeDiscoveryFactories {
-  ibkr(): Promise<DerivativeDiscoveryClient>;
+export interface DerivativeDiscoveryFactories<
+  TClient extends DerivativeDiscoveryClient = DerivativeDiscoveryClient,
+> {
+  ibkr(): Promise<TClient>;
 }
 
-export function createDerivativeDiscoveryResolver(factories: DerivativeDiscoveryFactories) {
-  const clients = new Map<BrokerName, Promise<DerivativeDiscoveryClient>>();
-  return (broker: BrokerName): Promise<DerivativeDiscoveryClient> => {
+export function createDerivativeDiscoveryResolver<TClient extends DerivativeDiscoveryClient>(
+  factories: DerivativeDiscoveryFactories<TClient>
+) {
+  const clients = new Map<BrokerName, Promise<TClient>>();
+  return (broker: BrokerName): Promise<TClient> => {
     if (broker !== "ibkr") {
       return Promise.reject(
         new Error(`Derivative discovery is not implemented for broker '${broker}' yet.`)
@@ -38,7 +42,10 @@ export function createDerivativeDiscoveryResolver(factories: DerivativeDiscovery
   };
 }
 
-const resolveDerivativeDiscovery = createDerivativeDiscoveryResolver({
+type DerivativePreviewReadClient = DerivativeDiscoveryClient &
+  Pick<DerivativePreviewClient, "getTradingDiagnostics">;
+
+const resolveDerivativeDiscovery = createDerivativeDiscoveryResolver<DerivativePreviewReadClient>({
   ibkr: async () => {
     const transport = await cliGatewayTransport();
     return new IbkrDerivativeAdapter(createIbkrGatewayDerivativeReadApi(transport));
@@ -81,9 +88,8 @@ export async function derivativePreviewClient(
     resolveDerivativeDiscovery("ibkr"),
     mutationClient(),
   ]);
-  const read = discovery as IbkrDerivativeAdapter;
   return {
-    getTradingDiagnostics: () => read.getTradingDiagnostics(),
+    getTradingDiagnostics: () => discovery.getTradingDiagnostics(),
     previewDerivativeCombo: (request: DerivativeComboPreviewRequest) =>
       mutation.preview({
         ...request,

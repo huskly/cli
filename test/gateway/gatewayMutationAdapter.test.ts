@@ -172,7 +172,7 @@ void test("transport API makes one direct generated client call per operation", 
           );
         },
     }
-  ) as IbkrGatewayClient;
+  ) as unknown as IbkrGatewayClient;
   const transport = {
     client,
     call: async <T>(_operation: string, invoke: (value: IbkrGatewayClient) => Promise<T>) =>
@@ -231,7 +231,7 @@ void test("modification adapter calls each generated route once without retry", 
           return Promise.resolve({ modificationId: "mod-1" });
         },
     }
-  ) as IbkrGatewayClient;
+  ) as unknown as IbkrGatewayClient;
   const transport = {
     client,
     call: async <T>(_name: string, invoke: (value: IbkrGatewayClient) => Promise<T>) =>
