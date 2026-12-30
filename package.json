@@ -13,7 +13,7 @@
   "repository": "https://github.com/huskly/cli",
   "author": "Felipe Lima",
   "license": "MIT",
-  "packageManager": "yarn@4.18.0",
+  "packageManager": "yarn@4.19.0",
   "imports": {
     "#src/*.js": {
       "tsx": "./src/*.ts",
